@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -5,6 +7,7 @@ from sqlalchemy.orm import configure_mappers
 
 from app.db.database import init_db, close_db
 from app.core.cache import init_redis, close_redis
+from app.core.rate_limiter import AsyncTokenBucketRateLimiter
 from app.api.v1.health import router as health_router
 from app.api.v1.document import router as document_router
 from app.api.v1.query import router as query_router
@@ -12,21 +15,37 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.chat import router as chat_router
 from app.api.v1.sources import router as sources_router
 from app.api.v1.user import router as user_router
-from app.utils.auth_middleware import AuthMiddleware
+from app.middleware.auth_middleware import AuthMiddleware
 
 
+logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Run decoupled startup logic
-    await init_db()
-    await init_redis()
-    
-    yield  # Hand over control to FastAPI to process incoming requests
+    app.state.limiter = None
+    try:
 
-    # Run decoupled shutdown logic
-    await close_db()
-    await close_redis()
+        try:
+            # Run decoupled startup logic
+            await init_db()
+        except Exception as exc:
+            logger.critical("Database unavailable at startup: %s", exc)
+            raise
+
+        redis_client = await init_redis()
+        if redis_client is not None:
+            try:
+                await redis_client.ping()  # fail early if Redis is down
+            except Exception as exc:
+                logger.critical("Redis unavailable at startup: %s", exc)
+                raise
+            app.state.limiter = AsyncTokenBucketRateLimiter(redis_client, limit=100, window_seconds=60)
+
+        yield
+
+    finally:
+        await close_redis()
+        await close_db()
 
 
 configure_mappers()

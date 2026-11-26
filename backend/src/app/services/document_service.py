@@ -22,14 +22,11 @@ class DocumentService:
       cached_documents_key = f"user:{user_id}:documents"
       cached_documents = await redis.get(cached_documents_key)
 
-
       if cached_documents is not None:
         documents = json.loads(cached_documents)
 
-        if not documents:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Documents not found")
-
-        return documents
+        if documents:
+         return documents
 
       # one query: each document plus how many chunks it has
       stmt = (
@@ -55,8 +52,8 @@ class DocumentService:
       ]
       await redis.set(cached_documents_key, json.dumps(jsonable_encoder(db_documents)), ex=600)
 
-      if not db_documents:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Documents not found")
+      # if not db_documents:
+      #   raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Documents not found")
       
       return db_documents
 
@@ -115,11 +112,11 @@ class DocumentService:
 
       return document
 
-   async def delete(self, db: AsyncSession, document_id: uuid.UUID) -> None:
+   async def delete(self, req: Request, document_id: uuid.UUID, db: AsyncSession, redis: Cache) -> None:
       """Deletes the document (chunks cascade), then removes the file from Cloudinary."""
       document = await db.get(Document, document_id)
-      if not document:
-         raise HTTPException(status_code=404, detail="document not found")
+      # if not document:
+      #    raise HTTPException(status_code=404, detail="Document not found")
 
       storage_path = document.storage_path
       await db.delete(document)
@@ -133,6 +130,12 @@ class DocumentService:
 
       try:
          await DocUploadService().delete(public_id)
+         current_user = req.state.user
+         user_id = current_user.get('sub')
+         cached_documents_key = f"user:{user_id}:documents"        # same key you used in set()
+         await redis.delete(cached_documents_key)
+         # cached_documents_key
+         
       except Exception:
          logger.exception("Failed to delete %s from Cloudinary", public_id)
 

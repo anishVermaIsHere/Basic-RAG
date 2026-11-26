@@ -8,6 +8,7 @@ from app.core.config import Settings
 
 
 JWT = Settings.JWT
+APP_PREFIX = Settings.APP_PREFIX
     
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -26,7 +27,7 @@ async def login(user: LoginRequest, res: Response, db: AsyncSession = Depends(ge
         return res
     if auth_res["access_token"]:
         res.set_cookie(
-            key="_at", 
+            key=f"{APP_PREFIX}_auth_at", 
             value=auth_res["access_token"], 
             httponly=True,   # Protects against XSS attacks
             secure=False,     # Forces HTTPS
@@ -34,7 +35,7 @@ async def login(user: LoginRequest, res: Response, db: AsyncSession = Depends(ge
             max_age=int(JWT.ACCESS_TOKEN_EXPIRE_HOURS)*3600,
         )
         res.set_cookie(
-            key="_rt", 
+            key=f"{APP_PREFIX}_auth_rt", 
             value=auth_res["refresh_token"], 
             httponly=True,   # Protects against XSS attacks
             secure=False,     # Forces HTTPS
@@ -46,8 +47,8 @@ async def login(user: LoginRequest, res: Response, db: AsyncSession = Depends(ge
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie(key="_at", path="/")
-    response.delete_cookie(key="_rt", path="/")
+    response.delete_cookie(key=f"{APP_PREFIX}_auth_at", path="/")
+    response.delete_cookie(key=f"{APP_PREFIX}_auth_rt", path="/")
 
     return {
         "message": "Logged out successfully",

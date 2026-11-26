@@ -97,7 +97,7 @@ async def rename_document(document_id: uuid.UUID, payload: RenamePayload, db: As
 
 
 @router.delete("/{document_id}", response_class=JSONResponse, summary="Delete document")
-async def delete_document(document_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    await DocumentService().delete(db, document_id)
+async def delete_document(req: Request, document_id: uuid.UUID, db: AsyncSession = Depends(get_db), redis: Cache = Depends(get_redis)):
+    await DocumentService().delete(req, document_id, db, redis)
     return {"message": "Document deleted successfully"}
 

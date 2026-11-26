@@ -6,6 +6,7 @@ load_dotenv()
 
 
 class Settings:
+    APP_PREFIX: str = os.getenv("APP_PREFIX", "look_rag")
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
     
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
@@ -13,6 +14,7 @@ class Settings:
     EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2") # text-embedding-3-small
     OPENROUTER_BASE_URL: str = os.getenv("OPENROUTER_BASE_URL", "")
     OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
+
 
     class REDIS:
         HOST: str = os.getenv("REDIS_HOST", "localhost")
@@ -32,7 +34,10 @@ class Settings:
         CLOUD_NAME: str = os.getenv("CLOUDINARY_CLOUD_NAME")
         FOLDER: str = "look-rag/documents"
     
-
+    class NETWORK:
+        TOKEN_BUCKET_CAPACITY: int = os.getenv("TOKEN_BUCKET_CAPACITY", 10)
+        TOKEN_REFILL_RATE: float = os.getenv("TOKEN_REFILL_RATE", 1.0)
+        MAX_CONCURRENT_LLM_REQUESTS: int = os.getenv("MAX_CONCURRENT_LLM_REQUESTS", 2)
 
 
 settings = Settings()
