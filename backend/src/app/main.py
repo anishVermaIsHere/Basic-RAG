@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from sqlalchemy.orm import configure_mappers
@@ -16,7 +16,7 @@ from app.api.v1.chat import router as chat_router
 from app.api.v1.sources import router as sources_router
 from app.api.v1.user import router as user_router
 from app.middleware.auth_middleware import AuthMiddleware
-
+from app.middleware.rate_limit import rate_limit_middleware
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ async def lifespan(app: FastAPI):
             except Exception as exc:
                 logger.critical("Redis unavailable at startup: %s", exc)
                 raise
-            app.state.limiter = AsyncTokenBucketRateLimiter(redis_client, limit=100, window_seconds=60)
+            app.state.limiter = AsyncTokenBucketRateLimiter(redis_client, limit=3, window_seconds=60)
 
         yield
 
@@ -51,10 +51,12 @@ async def lifespan(app: FastAPI):
 configure_mappers()
 
 app = FastAPI(title="Basic RAG App", lifespan=lifespan)
+app.middleware("http")(rate_limit_middleware)
 app.add_middleware(AuthMiddleware)  # added before CORS so CORS wraps its 401s
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["http://localhost:5173", "http://localhost:3000"],
+    # allow_origins = ["http://localhost:5173", "http://localhost:3000"],
+    allow_origins = [...],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -4,7 +4,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 
-@app.middleware("http")
+# @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
     limiter = request.app.state.limiter
 

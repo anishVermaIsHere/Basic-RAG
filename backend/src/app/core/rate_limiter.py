@@ -253,37 +253,3 @@ class AsyncTokenBucketRateLimiter(_TokenBucketMixin, _BaseLimiter):
     async def reset(self, identifier: str) -> None:
         await self._client.delete(self._key(identifier))
 
-
-
-# ---------------------------------------------------------------------------
-# Usage examples
-# ---------------------------------------------------------------------------
-#
-# Sync:
-#   pool = redis.ConnectionPool.from_url(
-#       "redis://localhost:6379/0", socket_timeout=0.1, socket_connect_timeout=0.1,
-#       health_check_interval=30,
-#   )
-#   limiter = SlidingWindowLogRateLimiter(redis.Redis(connection_pool=pool),
-#                                         limit=100, window_seconds=60)
-#   result = limiter.check(f"user:{user_id}")
-#   if not result.allowed: ...
-#
-# FastAPI:
-#   from fastapi import FastAPI, Request, HTTPException, Depends
-#
-#   app = FastAPI()
-#   limiter = AsyncSlidingWindowLogRateLimiter(
-#       aredis.from_url("redis://localhost:6379/0", socket_timeout=0.1),
-#       limit=100, window_seconds=60,
-#   )
-#
-#   async def rate_limit(request: Request):
-#       ident = request.headers.get("X-API-Key") or request.client.host
-#       result = await limiter.check(f"ip:{ident}")
-#       request.state.rate_limit = result
-#       if not result.allowed:
-#           raise HTTPException(429, "Too Many Requests", headers=result.headers())
-#
-#   @app.get("/items", dependencies=[Depends(rate_limit)])
-#   async def items(): ...
