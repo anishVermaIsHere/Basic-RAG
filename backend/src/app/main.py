@@ -39,7 +39,7 @@ async def lifespan(app: FastAPI):
             except Exception as exc:
                 logger.critical("Redis unavailable at startup: %s", exc)
                 raise
-            app.state.limiter = AsyncTokenBucketRateLimiter(redis_client, limit=3, window_seconds=60)
+            app.state.limiter = AsyncTokenBucketRateLimiter(redis_client, limit=100, window_seconds=10)
 
         yield
 
@@ -55,8 +55,7 @@ app.middleware("http")(rate_limit_middleware)
 app.add_middleware(AuthMiddleware)  # added before CORS so CORS wraps its 401s
 app.add_middleware(
     CORSMiddleware,
-    # allow_origins = ["http://localhost:5173", "http://localhost:3000"],
-    allow_origins = [...],
+    allow_origins = ["http://localhost:5173", "http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
