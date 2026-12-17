@@ -17,6 +17,8 @@ const DocumentsPage = lazy(() => import("@/pages/Documents"));
 const ChatPage = lazy(() => import("@/pages/Chat"));
 const KnowledgeBasePage = lazy(() => import("@/pages/KnowledgeBase"));
 const SettingsPage = lazy(() => import("@/pages/Settings"));
+const APIPage = lazy(() => import("@/pages/API"));
+
 
 
 export {
@@ -24,7 +26,8 @@ export {
   DocumentsPage,
   ChatPage,
   KnowledgeBasePage,
-  SettingsPage
+  SettingsPage,
+  APIPage
 }
 
 export default LazyLoader;

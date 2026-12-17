@@ -19,6 +19,9 @@ export const API_ENDPOINTS = {
     SOURCES: {
         all: "/sources",
         stats: "/sources/stats"
+    },
+    HEALTH: {
+        all: "/health"
     }
 }
 

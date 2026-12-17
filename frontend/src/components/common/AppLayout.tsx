@@ -19,8 +19,8 @@ import ROUTES  from "@/routes/routes";
 import { authLogout } from "@/services/apis/api";
 // import AuthLayout from "./AuthLayout";
 
-const { SETTINGS, KNOWLEDGE, DOCS, CHAT, PROFILE } = ROUTES;
-const links = [CHAT, DOCS, KNOWLEDGE, SETTINGS] as const;
+const { SETTINGS, KNOWLEDGE, DOCS, CHAT, PROFILE, API } = ROUTES;
+const links = [CHAT, DOCS, KNOWLEDGE, SETTINGS, API] as const;
 const profileLinks = [PROFILE, DOCS, SETTINGS] as const;
 
 export default function AppLayout() {

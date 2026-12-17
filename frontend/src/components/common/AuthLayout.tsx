@@ -9,11 +9,11 @@ import AppLayout from "./AppLayout"
 
 
 const AuthLayout = ()  => {
-  const { HOME, LOGIN, CHAT, DOCS, KNOWLEDGE } = ROUTES;
+  const { HOME, LOGIN, CHAT, DOCS, KNOWLEDGE, SETTINGS, PROFILE, API } = ROUTES;
   const location = useLocation();
   const { isAuthenticated, isLoading, setLoading, init } = useAuthStore((state) => state);
   const publicRoutes = [HOME.path, LOGIN.path, "/u/:token"];
-  const protectedRoutes = [CHAT.path, DOCS.path, KNOWLEDGE.path];
+  const protectedRoutes = [CHAT.path, DOCS.path, KNOWLEDGE.path, SETTINGS.path, PROFILE.path, API.path];
   const isProtectedRoute = protectedRoutes.some((route) =>matchPath(route, location.pathname));
   const isPublicRoute = publicRoutes.some((route) =>matchPath(route, location.pathname));
 

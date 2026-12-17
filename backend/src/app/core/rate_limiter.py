@@ -1,26 +1,3 @@
-"""
-Sliding Window Log rate limiter backed by Redis.
-
-How it works
-------------
-Every allowed request is stored as a member of a sorted set (score = timestamp
-in ms). On each check we:
-  1. drop entries older than the window,
-  2. count what remains,
-  3. admit the request (and record it) only if count < limit.
-
-All of this runs inside ONE Lua script, so it is atomic across any number of
-app instances/processes. Timestamps come from the Redis server clock (TIME),
-so clock skew between app servers cannot corrupt the window.
-
-Requires: redis>=4.2  (pip install "redis>=4.2")
-Redis:    5.0+ (script effects replication; works on Redis Cluster/Sentinel).
-
-Trade-offs
-----------
-Exact (no boundary bursts like fixed windows), but memory is O(limit) per key.
-For very high limits (100k+/window) prefer a sliding-window *counter* instead.
-"""
 
 from __future__ import annotations
 
@@ -121,7 +98,7 @@ class _BaseLimiter:
     ) -> None:
         """
         :param limit:          max requests allowed per window
-        :param window_seconds: window length in seconds (may be fractional)
+        :param window_seconds: time duration of the rate-limit window in seconds
         :param key_prefix:     namespace for keys. Redis Cluster: the identifier
                                is wrapped in {} so each key hashes to one slot.
         :param fail_open:      if Redis is unreachable, allow (True) or deny (False).

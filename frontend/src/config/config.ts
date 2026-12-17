@@ -2,7 +2,7 @@
 import asstAvatar from "@/assets/look_ai_logo.png";
 
 const appConfig = {
-    appName: "Look AI",
+    appName: "LookAI",
     assistantAvatar: asstAvatar,
     baseUrl: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
     test: {

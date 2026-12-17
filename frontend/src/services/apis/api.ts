@@ -3,7 +3,7 @@ import { api } from "@/services/apis";
 import type { StreamEvent } from "@/types";
 
 
-const { CHAT, AUTH, USER, SOURCES } = API_ENDPOINTS;
+const { CHAT, AUTH, USER, SOURCES, HEALTH } = API_ENDPOINTS;
 
 
 export async function authLogin(credentials: any){
@@ -83,4 +83,11 @@ export async function streamMessage(
   if (buffer.trim()) flush(buffer);
 
   return { chatId: res?.headers["x-chat-id"] ?? null };
+}
+
+
+//  check health
+
+export async function getHealth(){
+  return await api.get<any>(HEALTH.all);
 }
