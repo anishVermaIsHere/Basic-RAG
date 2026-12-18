@@ -19,7 +19,7 @@ const APIDiagnostics = () => {
   const [healthData, setHealthData] = useState()
   const [services, setServices] = useState([
     {
-      service: "FastAPI Backend",
+      service: "Backend service",
       status: "Healthy",
       latency_ms: 18,
       detail: {
@@ -27,7 +27,7 @@ const APIDiagnostics = () => {
       },
     },
     {
-      service: "PostgreSQL + pgvector",
+      service: "Database service",
       status: "Healthy",
       latency_ms: 11,
       detail: {
@@ -44,14 +44,14 @@ const APIDiagnostics = () => {
         rate_limit_unit: "requests/min",
       },
     },
-    {
-      service: "Ingestion Queue / Worker",
-      status: "Healthy",
-      latency_ms: 22,
-      detail: {
-        jobs_waiting: 0,
-      },
-    },
+    // {
+    //   service: "Ingestion Queue / Worker",
+    //   status: "Healthy",
+    //   latency_ms: 22,
+    //   detail: {
+    //     jobs_waiting: 0,
+    //   },
+    // },
   ]);
   const [routes, setRoutes] = useState([
     {

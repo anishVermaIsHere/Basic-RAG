@@ -8,6 +8,10 @@ const appConfig = {
     test: {
         email: import.meta.env.VITE_LOGIN_EMAIL,
         password: import.meta.env.VITE_LOGIN_PASSWORD
+    },
+    google: {
+        clientId: import.meta.env.VITE_AUTH_GOOGLE_ID,
+        secretKey: import.meta.env.VITE_AUTH_GOOGLE_SECRET
     }
 };
 
