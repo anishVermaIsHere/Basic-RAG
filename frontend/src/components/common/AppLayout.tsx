@@ -14,9 +14,10 @@ import {
   User,
 } from "lucide-react";
 import { Button, Input } from "@/components/ui";
+import AIAssistantAvatar from "@/components/common/AIAsstAvatar";
 import AppConfig from "@/config/config"
 import ROUTES  from "@/routes/routes";
-import { authLogout } from "@/services/apis/api";
+import useAuthStore from "@/store/auth.store";
 // import AuthLayout from "./AuthLayout";
 
 const { SETTINGS, KNOWLEDGE, DOCS, CHAT, PROFILE, API } = ROUTES;
@@ -25,6 +26,7 @@ const profileLinks = [PROFILE, DOCS, SETTINGS] as const;
 
 export default function AppLayout() {
   const [dark, setDark] = useState(localStorage.getItem("theme") !== "light");
+  const { user, logOut } = useAuthStore(s=>s);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const loc = useLocation();
@@ -46,7 +48,7 @@ export default function AppLayout() {
 
   const logout = async () => {
     try {
-      await authLogout();
+      await logOut();
     } finally {
       setMenuOpen(false);
       navigate("/", { replace: true });
@@ -64,9 +66,10 @@ export default function AppLayout() {
     <div className="flex min-h-screen">
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-card md:flex">
         <div className="flex h-16 items-center gap-3 border-b px-5">
-          <div className="grid size-9 place-items-center rounded-xl bg-primary text-white">
-            <Sparkles className="size-5" />
-          </div>
+          <div className="grid place-items-center size-10 rounded-full bg-secondary">
+            <AIAssistantAvatar className="size-8" /> 
+          </div> 
+          
           <div>
             <b>{AppConfig.appName}</b>
             <p className="text-[11px] text-muted-foreground">
@@ -90,11 +93,11 @@ export default function AppLayout() {
         </nav>
         <div className="m-3 rounded-2xl border p-3">
           <div className="flex items-center gap-2">
-            <div className="grid size-8 place-items-center rounded-full bg-muted">
-              <Bot className="size-4" />
-            </div>
+              <div className="grid size-9 place-items-center rounded-full bg-linear-to-br from-primary to-violet-500 text-xs font-bold text-white">
+                {user?.initial}
+              </div>
             <div>
-              <p className="text-sm font-medium">{AppConfig.appName} Assistant</p>
+              <p className="text-sm font-medium">{user?.fullName ?? 'User'}</p>
               <p className="text-xs text-muted-foreground">Online</p>
             </div>
           </div>
@@ -124,7 +127,7 @@ export default function AppLayout() {
                 onClick={() => setMenuOpen((o) => !o)}
                 className="grid size-9 place-items-center rounded-full bg-linear-to-br from-primary to-violet-500 text-xs font-bold text-white"
               >
-                RK
+                {user?.initial}
               </button>
               {menuOpen && (
                 <div

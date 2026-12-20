@@ -18,12 +18,13 @@ const AuthLayout = ()  => {
   const isPublicRoute = publicRoutes.some((route) =>matchPath(route, location.pathname));
 
   useEffect(()=>{
-    if(!publicRoutes.includes(location.pathname)) { 
+    if(!isPublicRoute) { 
       init();
       return;
     }
     setLoading(false);
-  }, [init, setLoading, location.pathname]);
+  }, [init, setLoading, isPublicRoute]);
+
 
   if(isLoading) return <Spinner />
   

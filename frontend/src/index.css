@@ -157,3 +157,15 @@ body,
 #root {
   min-height: 100%;
 }
+
+
+@keyframes rotateX {
+  from {
+    transform: rotateY(0deg);
+    transition-duration: 5s;
+  }
+  to {
+    transform: rotateY(360deg);
+    transition-duration: 5s;
+  }
+}

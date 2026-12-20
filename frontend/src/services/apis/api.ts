@@ -87,11 +87,10 @@ export async function streamMessage(
 
 
 export function authGoogleLogin(payload: { credential: string | undefined }){
-  return api.post("/auth/google", payload);
+  return api.post(AUTH.googleLogin, payload);
 }
 
-//  check health
-
+// health check
 export async function getHealth(){
   return await api.get<any>(HEALTH.all);
 }

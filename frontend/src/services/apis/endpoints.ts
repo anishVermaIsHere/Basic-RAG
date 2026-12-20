@@ -5,7 +5,8 @@ export const API_ENDPOINTS = {
     },
     AUTH: {
         login: "/auth/login",
-        logout: "/auth/logout"
+        logout: "/auth/logout",
+        googleLogin: "/auth/google"
     },
     CHAT: {
         message: "/chats",

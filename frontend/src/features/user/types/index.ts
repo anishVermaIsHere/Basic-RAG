@@ -4,6 +4,7 @@ export type User = {
   firstName: string
   lastName: string
   fullName: string
+  initial: string
   contact: { phone: string; address: string }
   email: string
 }

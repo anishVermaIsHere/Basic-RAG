@@ -187,9 +187,9 @@ export default function ChatPanel() {
           <div className="mx-auto max-w-4xl space-y-6 px-2 py-4">
             {!msg.length && !busy && (
               <div className="flex flex-col items-center gap-6 py-16 text-center">
-                <div className="grid size-12 place-items-center rounded-2xl bg-primary text-white">
-                  <Sparkles className="size-6" />
-                </div>
+                <div className="grid place-items-center size-14 rounded-full bg-secondary animate-pulse">
+                  <AIAssistantAvatar className="size-12" /> 
+                </div> 
                 <div>
                   <h2 className="text-lg font-semibold">How can I help you today?</h2>
                   <p className="mt-1 text-sm text-muted-foreground">

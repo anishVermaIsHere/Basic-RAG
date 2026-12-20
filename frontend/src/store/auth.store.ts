@@ -25,19 +25,26 @@ const useAuthStore = create<AuthStoreType>((set, get) => ({
   logOut: async () => { 
     const res = await authLogout();
     if(res?.data?.success){
-      set({ user: null, isAuthenticated: false })
+      set({ user: null, isAuthenticated: false, isLoading: false, isInitialized: false })
     }
   },
   init: async () => {
     if (get().isInitialized) return;
+    set({ isLoading: true });
 
-    set({ isInitialized: true });
     try {
       const response = await getSelf();
       const user = response?.data?.user;
       set({
-        user: { ...user, firstName: user.first_name, lastName: user.last_name, fullName: user.full_name },
+        user: { 
+          ...user, 
+          firstName: user.first_name, 
+          lastName: user.last_name, 
+          fullName: `${user.first_name} ${user.last_name}`, 
+          initial: user?.first_name && user?.last_name ? `${user.first_name[0]}${user.last_name[0]}` : "MX",
+        },
         isAuthenticated: true,
+        isInitialized: true,
         isLoading: false,
       });
     } catch (error) {
@@ -46,7 +53,7 @@ const useAuthStore = create<AuthStoreType>((set, get) => ({
         user: null,
         isAuthenticated: false,
         isLoading: false,
-        isInitialized: false
+        isInitialized: true
       });
     }
   },
