@@ -15,6 +15,9 @@ class Settings:
     OPENROUTER_BASE_URL: str = os.getenv("OPENROUTER_BASE_URL", "")
     OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
 
+    class GOOGLE:
+        GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_ID")
+
 
     class REDIS:
         HOST: str = os.getenv("REDIS_HOST", "localhost")

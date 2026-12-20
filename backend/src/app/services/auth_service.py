@@ -7,6 +7,7 @@ from fastapi.encoders import jsonable_encoder
 from uuid import uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from typing import TypedDict
 
 
 
@@ -16,9 +17,18 @@ from app.utils.jwt import JWTService
 from app.utils.redis import Cache
 from app.schemas.auth import RegisterRequest, LoginRequest, RegisterResponse, LoginResponse
 from app.schemas.users import UserResponse
+from app.services import UserService
+from app.core.config import Settings
 
 
 
+
+GOOGLE = Settings.GOOGLE
+
+
+class UserInfo(TypedDict):
+    email: str
+    name: str
 
 class AuthService():
     @staticmethod # it rejects self param
@@ -91,6 +101,31 @@ class AuthService():
             "user": UserResponse.model_validate(user)
         }
 
+    async def google_login(self, user_info: UserInfo, db: AsyncSession) -> LoginResponse:
+        user_service = UserService()
+        user = await user_service.get_user_by_email(user_info["email"], db) 
+
+        if not user:
+            user = await user_service.create_user(db, user_info["email"], user_info["name"])
+
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User does not exist",
+            )
+
+        jwt_service = JWTService()
+
+        access_token = jwt_service.create_token(user.id, "access")
+        refresh_token = jwt_service.create_token(user.id, "refresh")
+
+        return {
+            "success": True,
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "user": UserResponse.model_validate(user)
+        }
+    
     async def self(self, req: Request, db: AsyncSession, redis: Cache):
         current_user = req.state.user
         user_id = current_user.get('sub')

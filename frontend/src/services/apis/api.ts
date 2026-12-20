@@ -86,6 +86,10 @@ export async function streamMessage(
 }
 
 
+export function authGoogleLogin(payload: { credential: string | undefined }){
+  return api.post("/auth/google", payload);
+}
+
 //  check health
 
 export async function getHealth(){

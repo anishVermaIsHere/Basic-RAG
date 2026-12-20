@@ -13,6 +13,7 @@ PUBLIC_PATHS = {
     "/api/v1/auth/login",
     "/api/v1/auth/register",
     "/api/v1/auth/logout",
+    "/api/v1/auth/google"
 }
 
 APP_PREFIX = Settings.APP_PREFIX

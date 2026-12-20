@@ -28,3 +28,7 @@ class LoginResponse(BaseModel):
     access_token: str
     refresh_token: str
     user: UserResponse # or create_user.model_dump(exclude={"password"})
+
+
+class GoogleLoginIn(BaseModel):
+    credential: str
