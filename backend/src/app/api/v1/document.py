@@ -43,8 +43,10 @@ async def get_documents(req: Request, db: AsyncSession = Depends(get_db), redis:
     return jsonable_encoder(await DocumentService().get(req, db, redis))
 
 @router.post("/upload", response_class=JSONResponse, status_code=201, summary="Upload document", description="Accepts a file (pdf, docx, txt, md up to 10 MB), stores it in Cloudinary and saves a document record.")
-async def upload_file(file: UploadFile = File(...), db: AsyncSession = Depends(get_db)):
+async def upload_file(req: Request, file: UploadFile = File(...), db: AsyncSession = Depends(get_db)):
     uploaded = await DocUploadService().upload(file)
+    current_user = req.state.user
+    user_id = current_user.get('sub')
 
     try:
         document = await DocumentService().create_from_upload(
@@ -53,6 +55,7 @@ async def upload_file(file: UploadFile = File(...), db: AsyncSession = Depends(g
             content_type=uploaded["content_type"],
             file_size=uploaded["file_size"],
             storage_path=uploaded["storage_path"],
+            user_id=user_id
         )
     except Exception:
         # don't leave an orphaned file in storage if the DB write fails
@@ -65,7 +68,7 @@ async def upload_file(file: UploadFile = File(...), db: AsyncSession = Depends(g
         tmp_path = tmp.name
 
     try:
-        await ingest_document(session=db, file_path=tmp_path, document_id=document.id)
+        await ingest_document(session=db, file_path=tmp_path, document_id=document.id, user_id=user_id)
         document = await DocumentService().set_status(db, document.id, "ready")
     except Exception:
         await DocumentService().set_status(db, document.id, "failed")

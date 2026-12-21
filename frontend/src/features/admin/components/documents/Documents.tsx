@@ -35,7 +35,6 @@ export default function Documents() {
     await queryClient.invalidateQueries({ queryKey: ["documents"] });
   }
 
-
   async function del(id: string) {
     if (!confirm("Delete this document?")) return;
     try {

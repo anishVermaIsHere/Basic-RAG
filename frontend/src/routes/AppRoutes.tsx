@@ -1,4 +1,4 @@
-import LazyLoader, { ChatPage, DocumentsPage, SettingsPage, LoginPage, KnowledgeBasePage, APIPage } from "@/components/common/LazyLoad"
+import LazyLoader, { ChatPage, DocumentsPage, SettingsPage, AuthPage, KnowledgeBasePage, APIPage } from "@/components/common/LazyLoad"
 import AuthLayout from "@/components/common/AuthLayout";
 import ROUTES from "./routes";
 
@@ -38,7 +38,7 @@ const appRoutes = [
   },
   {
     path: '/',
-    element: <LoginPage />
+    element: <AuthPage />
   },
 ];
 

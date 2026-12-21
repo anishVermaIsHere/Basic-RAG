@@ -10,7 +10,7 @@ from app.pipeline import load_document, chunk_text
 
 
 
-async def ingest_document(session: AsyncSession, file_path: str, document_id: uuid.UUID | None = None):
+async def ingest_document(session: AsyncSession, file_path: str, document_id: uuid.UUID | None = None, user_id: uuid.UUID | None = None):
     if not session:
         raise ValueError("session not found")
     
@@ -40,7 +40,7 @@ async def ingest_document(session: AsyncSession, file_path: str, document_id: uu
     # an existing document (e.g. created by the upload endpoint) is reused instead of inserting a duplicate row
     if document_id is None:
         file = Path(file_path)
-        doc = await document_service.create(session, file.stem, file)
+        doc = await document_service.create(session, file.stem, file, user_id)
 
         if not doc:
             raise HTTPException(status_code=404, detail="DB not found")

@@ -58,18 +58,14 @@ class AuthService():
         await db.refresh(new_user)
 
         return {
+            "success": True,
             "id": new_user.id,
             "first_name": new_user.first_name,
             "last_name": new_user.last_name,
             "email": new_user.email,
-            "password": new_user.password,
-            "contact": new_user.contact
         }
     
     async def login(self, payload: LoginRequest, db: AsyncSession) -> LoginResponse:
-        # Check user
-        # Verify password
-        # Generate JWT
 
         result = await db.execute(select(User).where(User.email == payload.email))
         user = result.scalar_one_or_none()

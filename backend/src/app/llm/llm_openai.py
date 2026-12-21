@@ -1,5 +1,7 @@
+import asyncio
+import time
 
-from openai import OpenAI, AuthenticationError
+from openai import OpenAI, AuthenticationError, AsyncOpenAI, APIStatusError, APIConnectionError
 from fastapi import HTTPException
 
 from app.llm.llm_base import LLMProvider
@@ -58,3 +60,47 @@ class OpenAIProvider(LLMProvider):
                 status_code=502,
                 detail="LLM provider authentication failed"
             )
+    
+    async def check_health(self):
+        start = time.perf_counter()
+
+        try:
+            response = await asyncio.wait_for(
+                self.client.chat.completions.create(
+                    model=self.model,
+                    messages=[
+                        {"role": "user", "content": "Reply with OK"}
+                    ],
+                    max_tokens=10,
+                ),
+                timeout=10,
+            )
+
+            latency_ms = round(
+                (time.perf_counter() - start) * 1000
+            )
+
+            content = (
+                response.choices[0].message.content
+                if response.choices
+                else None
+            )
+
+            return {
+                "status": "healthy" if content else "unhealthy",
+                "model": self.model,
+                "latency_ms": latency_ms,
+            }
+
+        except asyncio.TimeoutError:
+            return {"status": "unhealthy", "reason": "timeout"}
+
+        except APIConnectionError:
+            return {"status": "unhealthy", "reason": "connection_error"}
+
+        except APIStatusError as exc:
+            return {
+                "status": "unhealthy",
+                "reason": "provider_error",
+                "provider_status": exc.status_code,
+            }

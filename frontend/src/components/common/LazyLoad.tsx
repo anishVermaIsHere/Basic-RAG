@@ -12,7 +12,7 @@ const LazyLoader = () => {
 };
 
 
-const LoginPage = lazy(() => import("@/pages/Login"));
+const AuthPage = lazy(() => import("@/pages/Auth"));
 const DocumentsPage = lazy(() => import("@/pages/Documents"));
 const ChatPage = lazy(() => import("@/pages/Chat"));
 const KnowledgeBasePage = lazy(() => import("@/pages/KnowledgeBase"));
@@ -22,7 +22,7 @@ const APIPage = lazy(() => import("@/pages/API"));
 
 
 export {
-  LoginPage,
+  AuthPage,
   DocumentsPage,
   ChatPage,
   KnowledgeBasePage,

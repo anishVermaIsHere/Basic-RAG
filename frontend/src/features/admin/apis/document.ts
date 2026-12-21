@@ -3,6 +3,7 @@ import { api } from "@/services/apis";
 
 const { DOCUMENT } = API_ENDPOINTS;
 
+
 export async function uploadFile(file: File){
     await api.upload<any>(DOCUMENT.upload, file);
 }

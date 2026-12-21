@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { Button, Card, Input } from "./ui";
 import AIAssistantAvatar from "@/components/common/AIAsstAvatar";
@@ -10,6 +10,7 @@ import useAuthStore from "@/store/auth.store";
 
 
 export default function Login() {
+  const [_, setSearchParams] = useSearchParams();
   const [formValues, setFormValues] = useState({
     email: AppConfig.test.email,
     password: AppConfig.test.password,
@@ -42,6 +43,13 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
+  }
+  
+  const switchToRegister = () => {
+    setSearchParams((prevParams) => {
+      prevParams.set("auth", "register");
+      return prevParams;
+    });
   }
 
   return (
@@ -91,8 +99,8 @@ export default function Login() {
           </Button>
         </form>
 
-        <Button className="w-full mt-4" variant="outline">
-          {loading ? "Registering..." : "Register"}
+        <Button className="w-full mt-4" variant="outline" onClick={switchToRegister}>
+          Register
         </Button>
 
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">

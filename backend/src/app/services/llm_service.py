@@ -1,6 +1,7 @@
 from app.llm.llm_base import LLMProvider 
 
 
+
 class LLMService():
     def __init__(self, provider: LLMProvider):
        self.provider = provider
@@ -10,3 +11,6 @@ class LLMService():
 
     def stream(self, message: str):
         return self.provider.stream(message)
+
+    def check_health(self):
+        return self.provider.check_health()

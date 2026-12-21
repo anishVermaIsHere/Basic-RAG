@@ -6,6 +6,7 @@ from fastapi import Request, HTTPException, status
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 
 from app.db.models import Document, DocChunk
@@ -31,7 +32,9 @@ class DocumentService:
       # one query: each document plus how many chunks it has
       stmt = (
          select(Document, func.count(DocChunk.id).label("chunk_count"))
+         .options(selectinload(Document.created_by))
          .outerjoin(DocChunk, DocChunk.document_id == Document.id)
+         .where(Document.created_by_id == user_id)
          .group_by(Document.id)
          .order_by(Document.created_at.desc())
       )
@@ -47,6 +50,11 @@ class DocumentService:
             "status": document.status,
             "chunks": chunk_count,
             "created_at": document.created_at,
+            "created_by": {
+               "id": str(document.created_by.id),
+               "full_name": str(document.created_by.full_name),
+               "email": document.created_by.email,
+            },
          }
          for document, chunk_count in result.all()
       ]
@@ -57,7 +65,7 @@ class DocumentService:
       
       return db_documents
 
-   async def create(self, db: AsyncSession, filename: str, file_path: str):
+   async def create(self, db: AsyncSession, filename: str, file_path: str, user_id: uuid.UUID):
       if not filename:
          raise HTTPException(status_code=404, detail="filename not found")
 
@@ -69,6 +77,7 @@ class DocumentService:
          file_size=file_path.stat().st_size,
          content_type="text/markdown",
          storage_path=str(file_path),
+         created_by_id=user_id,
          status="pending"
       )
 
@@ -81,12 +90,14 @@ class DocumentService:
 
       return document
 
-   async def create_from_upload(self, db: AsyncSession, filename: str, content_type: str, file_size: int, storage_path: str):
+   async def create_from_upload(self, db: AsyncSession, filename: str, content_type: str, file_size: int, storage_path: str, user_id: uuid.UUID):
+
       document = Document(
          filename=filename,
          file_size=file_size,
          content_type=content_type,
          storage_path=storage_path,
+         created_by_id=user_id,
          status="pending"
       )
       db.add(document)

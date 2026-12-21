@@ -5,7 +5,9 @@ export const API_ENDPOINTS = {
     },
     AUTH: {
         login: "/auth/login",
+        register: "/auth/register",
         logout: "/auth/logout",
+        refresh: "/auth/refresh",
         googleLogin: "/auth/google"
     },
     CHAT: {
@@ -13,7 +15,7 @@ export const API_ENDPOINTS = {
         one: (id: string) => `/chats/${id}`
     },
     DOCUMENT: {
-        upload: "/documents/upload/",
+        upload: "/documents/upload",
         all: "/documents",
         one: (id: string) => `/documents/${id}`
     },
