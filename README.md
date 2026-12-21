@@ -40,8 +40,13 @@ Look RAG lets you upload your own documents and chat with them. Uploaded files a
 
 ## Screens
 
+https://github.com/user-attachments/assets/e2cea1a9-9a30-404e-8290-794999f8a115
 
-https://github.com/user-attachments/assets/16f81696-8cfb-4a0b-80ef-5c07267e35fb
+
+
+
+
+
 
 
 
